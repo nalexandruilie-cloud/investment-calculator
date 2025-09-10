@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Investment Calculator</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Advanced Investment Calculator</h1>
+            <p class="header-subtitle">Comprehensive financial planning with scenario analysis, goal setting, and historical insights</p>
+            <div class="theme-toggle">
+                <button id="theme-toggle" class="btn btn--outline btn--sm" title="Toggle Dark Mode">
+                    🌙 Dark Mode
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs-nav">
+            <div class="tabs-container">
+                <button class="tab-btn active" data-tab="main">Main Calculator</button>
+                <button class="tab-btn" data-tab="goals">Goal Planning</button>
+                <button class="tab-btn" data-tab="scenarios">Scenario Analysis</button>
+                <button class="tab-btn" data-tab="historical">Historical Data</button>
+                <button class="tab-btn" data-tab="advanced">Advanced Features</button>
+            </div>
+            <div class="mobile-tab-toggle">
+                <button id="mobile-tabs" class="btn btn--outline">☰ Menu</button>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <!-- Main Calculator Tab -->
+            <div id="main-tab" class="tab-content active">
+                <div class="tab-grid">
+                    <!-- Controls Section -->
+                    <section class="controls-section">
+                        <h2>Investment Parameters</h2>
+                        <div class="controls-grid">
+                            <div class="control-group">
+                                <label class="form-label" for="monthly-investment">
+                                    Monthly Investment
+                                    <span class="tooltip" title="Amount you plan to invest each month (50-5000 EUR)">ⓘ</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="range" id="monthly-slider" min="50" max="5000" value="200" class="slider">
+                                    <div class="input-with-unit">
+                                        <input type="number" id="monthly-investment" min="50" max="5000" value="200" class="form-control">
+                                        <span class="unit">EUR</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <label class="form-label" for="annual-return">
+                                    Annual Return Rate
+                                    <span class="tooltip" title="Expected annual return percentage (1-20%)">ⓘ</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="range" id="return-slider" min="1" max="20" value="7" step="0.1" class="slider">
+                                    <div class="input-with-unit">
+                                        <input type="number" id="annual-return" min="1" max="20" value="7" step="0.1" class="form-control">
+                                        <span class="unit">%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <label class="form-label" for="investment-years">
+                                    Investment Period
+                                    <span class="tooltip" title="Total number of years you plan to invest (1-50)">ⓘ</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="range" id="years-slider" min="1" max="50" value="20" class="slider">
+                                    <div class="input-with-unit">
+                                        <input type="number" id="investment-years" min="1" max="50" value="20" class="form-control">
+                                        <span class="unit">years</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <label class="form-label" for="initial-investment">
+                                    Initial Lump Sum
+                                    <span class="tooltip" title="One-time initial investment (0-100,000 EUR)">ⓘ</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="range" id="initial-slider" min="0" max="100000" value="0" step="1000" class="slider">
+                                    <div class="input-with-unit">
+                                        <input type="number" id="initial-investment" min="0" max="100000" value="0" step="1000" class="form-control">
+                                        <span class="unit">EUR</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <label class="form-label" for="tax-rate">
+                                    Tax Rate on Gains
+                                    <span class="tooltip" title="Tax rate applied to capital gains (Romanian context: ~10%)">ⓘ</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="range" id="tax-slider" min="0" max="50" value="10" step="0.5" class="slider">
+                                    <div class="input-with-unit">
+                                        <input type="number" id="tax-rate" min="0" max="50" value="10" step="0.5" class="form-control">
+                                        <span class="unit">%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <label class="form-label" for="inflation-rate">
+                                    Inflation Rate
+                                    <span class="tooltip" title="Expected annual inflation rate (0-10%)">ⓘ</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="range" id="inflation-slider" min="0" max="10" value="2.5" step="0.1" class="slider">
+                                    <div class="input-with-unit">
+                                        <input type="number" id="inflation-rate" min="0" max="10" value="2.5" step="0.1" class="form-control">
+                                        <span class="unit">%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button id="reset-btn" class="btn btn--secondary">Reset to Defaults</button>
+                            <button id="export-btn" class="btn btn--outline">Export Analysis</button>
+                            <div class="chart-options">
+                                <label class="form-label">Chart View:</label>
+                                <div class="toggle-group">
+                                    <button id="nominal-view" class="btn btn--sm btn--primary active">Nominal</button>
+                                    <button id="real-view" class="btn btn--sm btn--secondary">Real (Inflation Adj.)</button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Summary Cards -->
+                    <section class="summary-section">
+                        <h2>Investment Summary</h2>
+                        <div class="summary-grid">
+                            <div class="summary-card">
+                                <h3>Portfolio Value (Nominal)</h3>
+                                <div class="summary-value" id="total-value-nominal">€0</div>
+                                <div class="summary-subtitle">Final amount after <span id="years-display">20</span> years</div>
+                            </div>
+                            <div class="summary-card">
+                                <h3>Portfolio Value (Real)</h3>
+                                <div class="summary-value" id="total-value-real">€0</div>
+                                <div class="summary-subtitle">Adjusted for inflation</div>
+                            </div>
+                            <div class="summary-card">
+                                <h3>Total Contributions</h3>
+                                <div class="summary-value" id="total-invested">€0</div>
+                                <div class="summary-subtitle">Your total investments</div>
+                            </div>
+                            <div class="summary-card">
+                                <h3>Net Gains (After Tax)</h3>
+                                <div class="summary-value" id="after-tax-gains">€0</div>
+                                <div class="summary-subtitle">Profit after taxes</div>
+                            </div>
+                            <div class="summary-card">
+                                <h3>Effective Annual Return</h3>
+                                <div class="summary-value" id="effective-return">0%</div>
+                                <div class="summary-subtitle">After taxes & inflation</div>
+                            </div>
+                            <div class="summary-card">
+                                <h3>Monthly Income (4% Rule)</h3>
+                                <div class="summary-value" id="monthly-income">€0</div>
+                                <div class="summary-subtitle">Potential retirement income</div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Charts Section -->
+                <section class="charts-section">
+                    <div class="chart-container-wrapper">
+                        <h2>Growth Projection</h2>
+                        <div class="chart-controls">
+                            <div class="toggle-group">
+                                <button id="yearly-chart" class="btn btn--sm btn--primary active">Yearly View</button>
+                                <button id="monthly-chart" class="btn btn--sm btn--secondary">Monthly View</button>
+                            </div>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="log-scale"> Logarithmic Scale
+                            </label>
+                        </div>
+                        <div class="chart-container" style="position: relative; height: 400px;">
+                            <canvas id="main-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-container-wrapper">
+                        <h3>Annual Contributions vs. Gains</h3>
+                        <div class="chart-container" style="position: relative; height: 300px;">
+                            <canvas id="contributions-chart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Formula Explanation -->
+                <section class="formula-section card">
+                    <h3>Compound Interest Formula</h3>
+                    <div class="formula-content">
+                        <div class="formula-display">
+                            A = P(1 + r/n)^(nt) + PMT × [((1 + r/n)^(nt) - 1) / (r/n)]
+                        </div>
+                        <div class="formula-explanation">
+                            <p><strong>Where:</strong></p>
+                            <ul>
+                                <li><strong>A</strong> = Final amount</li>
+                                <li><strong>P</strong> = Initial principal (lump sum)</li>
+                                <li><strong>PMT</strong> = Regular payment (monthly investment)</li>
+                                <li><strong>r</strong> = Annual interest rate (decimal)</li>
+                                <li><strong>n</strong> = Number of times interest compounds per year</li>
+                                <li><strong>t</strong> = Time in years</li>
+                            </ul>
+                            <p class="formula-note">
+                                This calculator uses monthly compounding for accuracy and applies taxes only to gains at the end of the investment period.
+                                Real returns are calculated by adjusting for inflation using: Real Rate = (1 + nominal rate) / (1 + inflation rate) - 1
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Goal Planning Tab -->
+            <div id="goals-tab" class="tab-content">
+                <section class="goal-planning-section">
+                    <h2>Goal-Oriented Planning</h2>
+                    <div class="goal-inputs">
+                        <div class="control-group">
+                            <label class="form-label" for="target-amount">
+                                Target Amount Goal
+                                <span class="tooltip" title="How much money do you want to accumulate?">ⓘ</span>
+                            </label>
+                            <div class="input-with-unit">
+                                <input type="number" id="target-amount" min="1000" max="10000000" value="500000" step="1000" class="form-control">
+                                <span class="unit">EUR</span>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <label class="form-label" for="retirement-age">
+                                Target Retirement Age
+                                <span class="tooltip" title="At what age do you want to retire?">ⓘ</span>
+                            </label>
+                            <div class="input-with-unit">
+                                <input type="number" id="retirement-age" min="40" max="80" value="65" class="form-control">
+                                <span class="unit">years</span>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <label class="form-label" for="current-age">
+                                Current Age
+                                <span class="tooltip" title="Your current age">ⓘ</span>
+                            </label>
+                            <div class="input-with-unit">
+                                <input type="number" id="current-age" min="18" max="75" value="30" class="form-control">
+                                <span class="unit">years</span>
+                            </div>
+                        </div>
+
+                        <button id="calculate-goals" class="btn btn--primary">Calculate Required Parameters</button>
+                    </div>
+
+                    <div class="goal-results">
+                        <div class="goal-cards">
+                            <div class="goal-card">
+                                <h3>Required Monthly Investment</h3>
+                                <div class="goal-value" id="required-monthly">€0</div>
+                                <div class="goal-subtitle">To reach your goal</div>
+                            </div>
+                            <div class="goal-card">
+                                <h3>Required Return Rate</h3>
+                                <div class="goal-value" id="required-return">0%</div>
+                                <div class="goal-subtitle">With current monthly amount</div>
+                            </div>
+                            <div class="goal-card">
+                                <h3>Time to Reach Goal</h3>
+                                <div class="goal-value" id="time-to-goal">0 years</div>
+                                <div class="goal-subtitle">With current parameters</div>
+                            </div>
+                        </div>
+
+                        <div class="withdrawal-scenarios">
+                            <h3>Retirement Income Scenarios</h3>
+                            <div class="withdrawal-grid">
+                                <div class="withdrawal-card">
+                                    <h4>Conservative (3% Rule)</h4>
+                                    <div class="withdrawal-amount" id="withdrawal-3">€0/month</div>
+                                </div>
+                                <div class="withdrawal-card">
+                                    <h4>Moderate (4% Rule)</h4>
+                                    <div class="withdrawal-amount" id="withdrawal-4">€0/month</div>
+                                </div>
+                                <div class="withdrawal-card">
+                                    <h4>Aggressive (5% Rule)</h4>
+                                    <div class="withdrawal-amount" id="withdrawal-5">€0/month</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="goal-progress">
+                        <h3>Goal Progress Visualization</h3>
+                        <div class="chart-container" style="position: relative; height: 350px;">
+                            <canvas id="goal-chart"></canvas>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Scenario Analysis Tab -->
+            <div id="scenarios-tab" class="tab-content">
+                <section class="scenario-analysis-section">
+                    <h2>Scenario Analysis & Risk Assessment</h2>
+                    
+                    <div class="scenario-controls">
+                        <button id="run-scenarios" class="btn btn--primary">Run All Scenarios</button>
+                        <button id="monte-carlo" class="btn btn--secondary">Monte Carlo Simulation</button>
+                    </div>
+
+                    <div class="scenarios-grid">
+                        <div class="scenario-card">
+                            <h3>Best Case Scenario</h3>
+                            <p>Returns 2% above base rate</p>
+                            <div class="scenario-result" id="best-case-result">€0</div>
+                        </div>
+                        <div class="scenario-card">
+                            <h3>Most Likely Scenario</h3>
+                            <p>Your expected returns</p>
+                            <div class="scenario-result" id="likely-case-result">€0</div>
+                        </div>
+                        <div class="scenario-card">
+                            <h3>Worst Case Scenario</h3>
+                            <p>Returns 2% below base rate</p>
+                            <div class="scenario-result" id="worst-case-result">€0</div>
+                        </div>
+                        <div class="scenario-card">
+                            <h3>Market Crash Scenario</h3>
+                            <p>-30% in year 10, 3-year recovery</p>
+                            <div class="scenario-result" id="crash-scenario-result">€0</div>
+                        </div>
+                        <div class="scenario-card">
+                            <h3>High Inflation Scenario</h3>
+                            <p>5% inflation throughout period</p>
+                            <div class="scenario-result" id="inflation-scenario-result">€0</div>
+                        </div>
+                        <div class="scenario-card">
+                            <h3>Monte Carlo Average</h3>
+                            <p>500 simulations with volatility</p>
+                            <div class="scenario-result" id="monte-carlo-result">€0</div>
+                        </div>
+                    </div>
+
+                    <div class="scenario-charts">
+                        <div class="chart-container-wrapper">
+                            <h3>Scenario Comparison</h3>
+                            <div class="chart-container" style="position: relative; height: 400px;">
+                                <canvas id="scenario-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-container-wrapper">
+                            <h3>Risk Distribution (Monte Carlo)</h3>
+                            <div class="chart-container" style="position: relative; height: 300px;">
+                                <canvas id="risk-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="risk-metrics">
+                        <h3>Risk Metrics</h3>
+                        <div class="metrics-grid">
+                            <div class="metric-card">
+                                <h4>Probability of Success</h4>
+                                <div class="metric-value" id="success-probability">0%</div>
+                                <div class="metric-subtitle">Reaching your goal</div>
+                            </div>
+                            <div class="metric-card">
+                                <h4>Value at Risk (5%)</h4>
+                                <div class="metric-value" id="var-5">€0</div>
+                                <div class="metric-subtitle">Worst 5% scenarios</div>
+                            </div>
+                            <div class="metric-card">
+                                <h4>Expected Shortfall</h4>
+                                <div class="metric-value" id="expected-shortfall">€0</div>
+                                <div class="metric-subtitle">Average loss in bad scenarios</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Historical Analysis Tab -->
+            <div id="historical-tab" class="tab-content">
+                <section class="historical-analysis-section">
+                    <h2>Historical Market Analysis</h2>
+                    
+                    <div class="historical-controls">
+                        <label class="form-label" for="market-preset">Select Market Scenario:</label>
+                        <select id="market-preset" class="form-control">
+                            <option value="global">Global Stocks (MSCI World) - 8.5% avg</option>
+                            <option value="us">US S&P 500 - 10% avg</option>
+                            <option value="europe">European Markets - 7.5% avg</option>
+                            <option value="conservative">Conservative Portfolio (60/40) - 6.5% avg</option>
+                            <option value="bonds">Bond Portfolio - 4% avg</option>
+                        </select>
+                        <button id="apply-preset" class="btn btn--primary">Apply Scenario</button>
+                    </div>
+
+                    <div class="historical-stats">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <h3>Average Return</h3>
+                                <div class="stat-value" id="avg-return">8.5%</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Volatility</h3>
+                                <div class="stat-value" id="volatility">15%</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Best Year</h3>
+                                <div class="stat-value" id="best-year">+34%</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Worst Year</h3>
+                                <div class="stat-value" id="worst-year">-37%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="historical-comparison">
+                        <h3>Investment Strategy Comparison</h3>
+                        <div class="comparison-controls">
+                            <button id="lump-sum-vs-dca" class="btn btn--secondary">Lump Sum vs Dollar Cost Averaging</button>
+                            <button id="market-timing" class="btn btn--secondary">Market Timing Impact</button>
+                        </div>
+                        <div class="chart-container" style="position: relative; height: 400px;">
+                            <canvas id="historical-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="market-insights">
+                        <h3>Key Insights</h3>
+                        <div id="insights-content">
+                            <ul>
+                                <li>Time in the market typically beats timing the market</li>
+                                <li>Dollar-cost averaging reduces the impact of volatility</li>
+                                <li>Diversification across markets reduces overall risk</li>
+                                <li>Long-term investing smooths out short-term fluctuations</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Advanced Features Tab -->
+            <div id="advanced-tab" class="tab-content">
+                <section class="advanced-features-section">
+                    <h2>Advanced Investment Features</h2>
+                    
+                    <div class="advanced-grid">
+                        <div class="feature-section">
+                            <h3>Fee Impact Calculator</h3>
+                            <div class="fee-controls">
+                                <div class="control-group">
+                                    <label class="form-label" for="management-fee">Management Fee</label>
+                                    <div class="input-with-unit">
+                                        <input type="number" id="management-fee" min="0" max="3" value="0.5" step="0.1" class="form-control">
+                                        <span class="unit">% annually</span>
+                                    </div>
+                                </div>
+                                <div class="control-group">
+                                    <label class="form-label" for="transaction-fee">Transaction Cost</label>
+                                    <div class="input-with-unit">
+                                        <input type="number" id="transaction-fee" min="0" max="50" value="5" class="form-control">
+                                        <span class="unit">EUR per trade</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="fee-impact">
+                                <div class="impact-card">
+                                    <h4>Total Fees Paid</h4>
+                                    <div class="impact-value" id="total-fees">€0</div>
+                                </div>
+                                <div class="impact-card">
+                                    <h4>Portfolio Without Fees</h4>
+                                    <div class="impact-value" id="portfolio-no-fees">€0</div>
+                                </div>
+                                <div class="impact-card">
+                                    <h4>Fee Impact</h4>
+                                    <div class="impact-value" id="fee-impact-percent">0%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="feature-section">
+                            <h3>Asset Allocation</h3>
+                            <div class="allocation-controls">
+                                <div class="slider-group">
+                                    <label class="form-label">
+                                        Stocks: <span id="stocks-percent">70</span>%
+                                    </label>
+                                    <input type="range" id="stocks-allocation" min="0" max="100" value="70" class="slider">
+                                </div>
+                                <div class="slider-group">
+                                    <label class="form-label">
+                                        Bonds: <span id="bonds-percent">25</span>%
+                                    </label>
+                                    <input type="range" id="bonds-allocation" min="0" max="100" value="25" class="slider">
+                                </div>
+                                <div class="slider-group">
+                                    <label class="form-label">
+                                        Cash: <span id="cash-percent">5</span>%
+                                    </label>
+                                    <input type="range" id="cash-allocation" min="0" max="100" value="5" class="slider">
+                                </div>
+                            </div>
+                            <div class="allocation-suggestion">
+                                <button id="age-based-allocation" class="btn btn--secondary">Apply Age-Based Allocation</button>
+                                <p class="suggestion-text">Recommended: <span id="age-suggestion">70% stocks, 25% bonds, 5% cash</span></p>
+                            </div>
+                        </div>
+
+                        <div class="feature-section">
+                            <h3>Tax Optimization (Romania)</h3>
+                            <div class="tax-scenarios">
+                                <div class="tax-option">
+                                    <h4>Current Tax Setup</h4>
+                                    <p>Capital Gains: 10% + Health: 10%</p>
+                                    <div class="tax-result" id="current-tax-burden">€0</div>
+                                </div>
+                                <div class="tax-option">
+                                    <h4>Dividend Strategy</h4>
+                                    <p>Quarterly dividends with reinvestment</p>
+                                    <div class="tax-result" id="dividend-strategy">€0</div>
+                                </div>
+                                <div class="tax-option">
+                                    <h4>Accumulating Funds</h4>
+                                    <p>Tax-deferred growth, tax on final sale</p>
+                                    <div class="tax-result" id="accumulating-strategy">€0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="feature-section">
+                            <h3>Rebalancing Strategy</h3>
+                            <div class="rebalancing-controls">
+                                <label class="form-label" for="rebalance-frequency">Rebalancing Frequency:</label>
+                                <select id="rebalance-frequency" class="form-control">
+                                    <option value="never">Never</option>
+                                    <option value="quarterly">Quarterly</option>
+                                    <option value="annually" selected>Annually</option>
+                                    <option value="threshold">When allocation drifts >5%</option>
+                                </select>
+                                <div class="rebalance-impact">
+                                    <div class="impact-card">
+                                        <h4>Rebalancing Benefit</h4>
+                                        <div class="impact-value" id="rebalance-benefit">+0.2%</div>
+                                        <div class="impact-subtitle">Annual return improvement</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="advanced-chart">
+                        <h3>Advanced Portfolio Analysis</h3>
+                        <div class="chart-container" style="position: relative; height: 350px;">
+                            <canvas id="advanced-chart"></canvas>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
